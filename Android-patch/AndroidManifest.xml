@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PATCH FILE - NOT a replacement manifest.
+  Only the <uses-permission> lines below are merged into
+  android/app/src/main/AndroidManifest.xml (before <application>) by the
+  "Patch manifest" step of the workflow. Do not copy this file over the
+  generated manifest.
+  The foreground <service> is declared by @jofr/capacitor-media-session
+  and is merged automatically by Gradle.
+  READ_MEDIA_AUDIO / READ_EXTERNAL_STORAGE are intentionally omitted: files are
+  chosen through the system picker (Storage Access Framework), which needs no
+  storage permission.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+</manifest>
