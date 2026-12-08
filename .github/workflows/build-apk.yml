@@ -1,0 +1,54 @@
+name: Build APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Generate Android project if missing
+        run: test -d android || npx cap add android
+
+      - name: Patch manifest
+        run: |
+          python3 - <<'PY'
+          import re
+          patch = open('android-patch/AndroidManifest.xml', encoding='utf-8').read()
+          path = 'android/app/src/main/AndroidManifest.xml'
+          man = open(path, encoding='utf-8').read()
+          for tag in re.findall(r'<uses-permission[^>]*/>', patch):
+              name = re.search(r'android:name="([^"]+)"', tag).group(1)
+              if name not in man:
+                  man = man.replace('<application', '    ' + tag + '\n\n    <application', 1)
+          open(path, 'w', encoding='utf-8').write(man)
+          PY
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Build debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lite-music-player-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
